@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, 'site')
@@ -129,12 +130,34 @@ def check_logo():
     print(f'  로고·아이콘 파일 {len(files)}개 확인')
 
 
+# 메일 링크로 소식·알림 신청을 받지 않습니다. 사업자 등록 전에는 출시 알림처럼 나중에 연락할 사람의 연락처를 모으지 않습니다.
+# (2026-11-24: CampusScanner 화면의 '공개 소식 받기' 버튼이 "[CampusScanner] 공개 소식 신청" 메일을 팀 메일로 보내게 되어 있어
+#  인스타그램 링크로 바꿨습니다. 근거는 CampusScanner 저장소 docs/LEGAL_REVIEW.md 9장 3번입니다.)
+SIGNUP_WORDS = ('신청', '구독', '소식 받기', '알림 받기')
+
+
+def check_mail_links():
+    count = 0
+    for page in ('index.html', '404.html'):
+        html = open(os.path.join(SITE, page), encoding='utf-8').read()
+        for m in re.finditer(r'<a\s[^>]*href="mailto:[^"]*"[^>]*>(.*?)</a>', html, re.S):
+            count += 1
+            found = [w for w in SIGNUP_WORDS if w in urllib.parse.unquote(m.group(0))]
+            if found:
+                label = re.sub(r'<[^>]+>', '', m.group(1)).strip() or '아이콘'
+                fail(f'{page}: 메일 링크 "{label}" 가 신청을 받습니다({", ".join(found)}). '
+                     '메일 대신 인스타그램 같은 공개 계정 링크를 쓰세요')
+    print(f'  메일 링크 {count}개 확인')
+
+
 def main():
     print('사이트 폴더:', SITE)
     print('1. 파일과 링크')
     check_files_and_anchors()
     print('1-2. 로고 색과 아이콘 주소')
     check_logo()
+    print('1-3. 메일 링크로 받는 신청')
+    check_mail_links()
     browser = find_browser()
     print('2. 화면 전환')
     if not browser:
