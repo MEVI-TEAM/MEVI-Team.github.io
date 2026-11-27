@@ -500,6 +500,10 @@ a.avatar:hover{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 5px var(--accent)}
 .gs-btns{margin:0 auto;max-width:420px;display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.55)}
 .gs-btns a{display:flex;align-items:center;justify-content:center;gap:10px;height:64px;font-size:16px;font-weight:700;color:#fff;transition:background .25s,color .25s}
 .gs-btns a+a{border-left:1px solid rgba(255,255,255,.55)}
+/* 버튼이 3개면 첫 버튼이 한 줄을 다 쓰고 나머지 둘이 아래 줄에 나란히 선다(CampusScanner 공개 뒤 '서비스 열기'). */
+.gs-btns a:first-child:nth-last-child(3){grid-column:1/-1}
+.gs-btns a:first-child:nth-last-child(3)~a{border-top:1px solid rgba(255,255,255,.55)}
+.gs-btns a:first-child:nth-last-child(3)+a{border-left:0}
 .gs-btns a:hover{background:#fff;color:var(--ink)}
 .gs-btns a:focus-visible{outline-offset:-4px}
 .gs-btns svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
